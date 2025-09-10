@@ -1115,13 +1115,13 @@ export type TaskType =
   | string;
 
 export enum TaskSource {
-  User = "user",
-  B2Process = "b2process",
-  B2Market = "b2market",
-  B2Doc = "b2doc",
-  B2Project = "b2project",
-  B2Product = "b2product",
-  B2Storage = "b2storage",
+  Space = "space",
+  Process = "process",
+  Market = "market",
+  Doc = "doc",
+  Project = "project",
+  Product = "product",
+  Storage = "storage",
 }
 
 export enum TaskStatus {
@@ -1308,24 +1308,6 @@ export type B2TaskWorkLogWithData = B2TaskWorkLog & {
   createdByData?: User;
 };
 
-export interface B2TaskComment {
-  /** @format uuid */
-  id: string;
-  /** @format uuid */
-  taskId: string;
-  comment: string;
-  attachments?: string[] | null;
-  createdBy?: string | null;
-  /** @format date-time */
-  createdAt: string;
-  /** @format date-time */
-  updatedAt: string;
-}
-
-export type B2TaskCommentWithData = B2TaskComment & {
-  createdByData?: User;
-};
-
 export interface TaskDataIdtWithIdp {
   /**
    * Delivery idT
@@ -1405,6 +1387,37 @@ export interface B2TaskNewReference {
   targetCurrent?: boolean;
   targetSigned?: boolean;
 }
+
+export enum ChatArtefactType {
+  Document = "document",
+}
+
+export interface ChatMessage {
+  /** @format uuid */
+  id: string;
+  /** @format uuid */
+  spaceId: string;
+  /** @format uuid */
+  systemId?: string | null;
+  /** @format uuid */
+  artefactId: string;
+  artefactType: ChatArtefactType;
+  createdBy?: string | null;
+  message: string;
+  attachments?: string[];
+  /** @format date-time */
+  createdAt: string;
+  /** @format date-time */
+  updatedAt?: string;
+  /** @format date-time */
+  deletedAt?: string | null;
+}
+
+export type ChatMessageWithData = ChatMessage & {
+  createdByData?: User;
+  systemData?: SystemData;
+  artefactData?: SystemData;
+};
 
 export enum FormulaOperator {
   Equals = "equals",
@@ -1501,7 +1514,7 @@ export type DocumentWithFolders = Document & {
   folders: string[];
   spaceData: SpaceBase;
   createdByData?: User;
-  hasAccess?: boolean;
+  access?: PermissionAccess;
 };
 
 export type DocumentWithData = Document & {
@@ -3783,31 +3796,36 @@ export class B2DataApi<SecurityDataType extends unknown> {
         secure: true,
         ...params,
       }),
-
+  };
+  chats = {
     /**
      * No description
      *
-     * @tags B2Task
-     * @name SearchTaskComments
-     * @summary Search comments for a task
-     * @request POST:/documents/b2task/{taskId}/comment/search
+     * @tags Chats
+     * @name SearchMessages
+     * @summary Search messages
+     * @request POST:/chats/messages/search
      * @secure
      */
-    searchTaskComments: (
-      taskId: string,
+    searchMessages: (
       data: SearchModel & {
+        /** @format uuid */
+        systemId?: string;
+        searchTerm?: string;
+        artifacts?: string[];
+        artefactTypes?: ChatArtefactType[];
         createdBy?: string[];
       },
       params: RequestParams = {},
     ) =>
       this.http.request<
         {
-          total: number;
-          items: B2TaskCommentWithData[];
+          total?: number;
+          items?: ChatMessageWithData[];
         },
         ErrorResponse
       >({
-        path: `/documents/b2task/${taskId}/comment/search`,
+        path: `/chats/messages/search`,
         method: "POST",
         body: data,
         secure: true,
@@ -3817,22 +3835,21 @@ export class B2DataApi<SecurityDataType extends unknown> {
     /**
      * No description
      *
-     * @tags B2Task
-     * @name CreateTaskComment
-     * @summary Create a comment for a task
-     * @request POST:/documents/b2task/{taskId}/comment
+     * @tags Chats
+     * @name CreateMessage
+     * @summary Create message
+     * @request POST:/chats/messages
      * @secure
      */
-    createTaskComment: (
-      taskId: string,
+    createMessage: (
       data: {
-        comment: string;
-        attachments?: string[] | null;
+        message: string;
+        attachments?: string[];
       },
       params: RequestParams = {},
     ) =>
-      this.http.request<B2TaskComment, ErrorResponse>({
-        path: `/documents/b2task/${taskId}/comment`,
+      this.http.request<ChatMessage, ErrorResponse>({
+        path: `/chats/messages`,
         method: "POST",
         body: data,
         secure: true,
@@ -3842,23 +3859,39 @@ export class B2DataApi<SecurityDataType extends unknown> {
     /**
      * No description
      *
-     * @tags B2Task
-     * @name EditTaskComment
-     * @summary Edit task comment by ID
-     * @request PATCH:/documents/b2task/{taskId}/comment/{commentId}
+     * @tags Chats
+     * @name GetMessage
+     * @summary Get message by ID
+     * @request GET:/chats/messages/{messageId}
      * @secure
      */
-    editTaskComment: (
-      taskId: string,
-      commentId: string,
+    getMessage: (messageId: string, params: RequestParams = {}) =>
+      this.http.request<ChatMessageWithData, ErrorResponse>({
+        path: `/chats/messages/${messageId}`,
+        method: "GET",
+        secure: true,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Chats
+     * @name EditMessage
+     * @summary Edit message by ID
+     * @request PATCH:/chats/messages/{messageId}
+     * @secure
+     */
+    editMessage: (
+      messageId: string,
       data: {
-        comment: string;
-        attachments?: string[] | null;
+        message: string;
+        attachments?: string[];
       },
       params: RequestParams = {},
     ) =>
-      this.http.request<B2TaskComment, ErrorResponse>({
-        path: `/documents/b2task/${taskId}/comment/${commentId}`,
+      this.http.request<ChatMessage, ErrorResponse>({
+        path: `/chats/messages/${messageId}`,
         method: "PATCH",
         body: data,
         secure: true,
@@ -3868,15 +3901,15 @@ export class B2DataApi<SecurityDataType extends unknown> {
     /**
      * No description
      *
-     * @tags B2Task
-     * @name DeleteTaskComment
-     * @summary Delete task comment by ID
-     * @request DELETE:/documents/b2task/{taskId}/comment/{commentId}
+     * @tags Chats
+     * @name DeleteChatMessage
+     * @summary Delete message by ID
+     * @request DELETE:/chats/messages/{messageId}
      * @secure
      */
-    deleteTaskComment: (taskId: string, commentId: string, params: RequestParams = {}) =>
-      this.http.request<B2TaskComment, ErrorResponse>({
-        path: `/documents/b2task/${taskId}/comment/${commentId}`,
+    deleteChatMessage: (messageId: string, params: RequestParams = {}) =>
+      this.http.request<ChatMessage, ErrorResponse>({
+        path: `/chats/messages/${messageId}`,
         method: "DELETE",
         secure: true,
         ...params,

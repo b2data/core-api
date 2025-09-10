@@ -1256,21 +1256,19 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/DocumentNotFound"
-  "/documents/b2task/{taskId}/comment/search":
+  /chats/messages/search:
     post:
       tags:
-        - B2Task
+        - Chats
       security:
         - BearerAuth: []
-      summary: Search comments for a task
-      operationId: searchTaskComments
-      parameters:
-        - $ref: "#/components/parameters/taskIdParam"
+      summary: Search messages
+      operationId: searchMessages
       requestBody:
-        $ref: "#/components/requestBodies/SearchB2TaskCommentsBody"
+        $ref: "#/components/requestBodies/SearchChatMessagesBody"
       responses:
         "200":
-          $ref: "#/components/responses/SearchB2TaskCommentsData"
+          $ref: "#/components/responses/SearchChatMessagesData"
         "400":
           $ref: "#/components/responses/InvalidData"
         "401":
@@ -1278,22 +1276,21 @@ paths:
         "403":
           $ref: "#/components/responses/Forbidden"
         "404":
-          $ref: "#/components/responses/DocumentNotFound"
-  "/documents/b2task/{taskId}/comment":
+          $ref: "#/components/responses/ChatMessageNotFound"
+  /chats/messages:
     post:
       tags:
-        - B2Task
+        - Chats
       security:
         - BearerAuth: []
-      summary: Create a comment for a task
-      operationId: createTaskComment
-      parameters:
-        - $ref: "#/components/parameters/taskIdParam"
+      summary: Create message
+      operationId: createMessage
+      parameters: null
       requestBody:
-        $ref: "#/components/requestBodies/ManageB2TaskCommentBody"
+        $ref: "#/components/requestBodies/ManageChatMessageBody"
       responses:
         "200":
-          $ref: "#/components/responses/B2TaskComment"
+          $ref: "#/components/responses/ChatMessage"
         "400":
           $ref: "#/components/responses/InvalidData"
         "401":
@@ -1301,23 +1298,40 @@ paths:
         "403":
           $ref: "#/components/responses/Forbidden"
         "404":
-          $ref: "#/components/responses/DocumentNotFound"
-  "/documents/b2task/{taskId}/comment/{commentId}":
+          $ref: "#/components/responses/ChatMessageNotFound"
+  "/chats/messages/{messageId}":
+    get:
+      tags:
+        - Chats
+      security:
+        - BearerAuth: []
+      summary: Get message by ID
+      operationId: getMessage
+      parameters:
+        - $ref: "#/components/parameters/messageIdParam"
+      responses:
+        "200":
+          $ref: "#/components/responses/ChatMessageWithData"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/ChatMessageNotFound"
     patch:
       tags:
-        - B2Task
+        - Chats
       security:
         - BearerAuth: []
-      summary: Edit task comment by ID
-      operationId: editTaskComment
+      summary: Edit message by ID
+      operationId: editMessage
       parameters:
-        - $ref: "#/components/parameters/taskIdParam"
-        - $ref: "#/components/parameters/taskCommentIdParam"
+        - $ref: "#/components/parameters/messageIdParam"
       requestBody:
-        $ref: "#/components/requestBodies/ManageB2TaskCommentBody"
+        $ref: "#/components/requestBodies/ManageChatMessageBody"
       responses:
         "200":
-          $ref: "#/components/responses/B2TaskComment"
+          $ref: "#/components/responses/ChatMessage"
         "400":
           $ref: "#/components/responses/InvalidData"
         "401":
@@ -1325,26 +1339,25 @@ paths:
         "403":
           $ref: "#/components/responses/Forbidden"
         "404":
-          $ref: "#/components/responses/DocumentNotFound"
+          $ref: "#/components/responses/ChatMessageNotFound"
     delete:
       tags:
-        - B2Task
+        - Chats
       security:
         - BearerAuth: []
-      summary: Delete task comment by ID
-      operationId: deleteTaskComment
+      summary: Delete message by ID
+      operationId: deleteChatMessage
       parameters:
-        - $ref: "#/components/parameters/taskIdParam"
-        - $ref: "#/components/parameters/taskCommentIdParam"
+        - $ref: "#/components/parameters/messageIdParam"
       responses:
         "200":
-          $ref: "#/components/responses/B2TaskComment"
+          $ref: "#/components/responses/ChatMessage"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
           $ref: "#/components/responses/Forbidden"
         "404":
-          $ref: "#/components/responses/DocumentNotFound"
+          $ref: "#/components/responses/ChatMessageNotFound"
   "/documents/{docId}/info":
     get:
       tags:
@@ -4607,13 +4620,13 @@ components:
     TaskSource:
       type: string
       enum:
-        - user
-        - b2process
-        - b2market
-        - b2doc
-        - b2project
-        - b2product
-        - b2storage
+        - space
+        - process
+        - market
+        - doc
+        - project
+        - product
+        - storage
     TaskStatus:
       type: string
       enum:
@@ -5005,44 +5018,6 @@ components:
           properties:
             createdByData:
               $ref: "#/components/schemas/User"
-    B2TaskComment:
-      type: object
-      required:
-        - id
-        - taskId
-        - comment
-        - createdAt
-        - updatedAt
-      properties:
-        id:
-          type: string
-          format: uuid
-        taskId:
-          type: string
-          format: uuid
-        comment:
-          type: string
-        attachments:
-          type: array
-          items:
-            type: string
-          nullable: true
-        createdBy:
-          type: string
-          nullable: true
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-    B2TaskCommentWithData:
-      allOf:
-        - $ref: "#/components/schemas/B2TaskComment"
-        - type: object
-          properties:
-            createdByData:
-              $ref: "#/components/schemas/User"
     TaskDataIdtWithIdp:
       type: object
       required:
@@ -5220,6 +5195,65 @@ components:
           type: boolean
         targetSigned:
           type: boolean
+    ChatArtefactType:
+      type: string
+      enum:
+        - document
+    ChatMessage:
+      type: object
+      required:
+        - id
+        - spaceId
+        - artefactId
+        - artefactType
+        - message
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        spaceId:
+          type: string
+          format: uuid
+        systemId:
+          type: string
+          format: uuid
+          nullable: true
+        artefactId:
+          type: string
+          format: uuid
+        artefactType:
+          $ref: "#/components/schemas/ChatArtefactType"
+        createdBy:
+          type: string
+          nullable: true
+        message:
+          type: string
+        attachments:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        deletedAt:
+          type: string
+          format: date-time
+          nullable: true
+    ChatMessageWithData:
+      allOf:
+        - $ref: "#/components/schemas/ChatMessage"
+        - type: object
+          properties:
+            createdByData:
+              $ref: "#/components/schemas/User"
+            systemData:
+              $ref: "#/components/schemas/SystemData"
+            artefactData:
+              $ref: "#/components/schemas/SystemData"
     FormulaOperator:
       type: string
       enum:
@@ -5397,8 +5431,8 @@ components:
               $ref: "#/components/schemas/SpaceBase"
             createdByData:
               $ref: "#/components/schemas/User"
-            hasAccess:
-              type: boolean
+            access:
+              $ref: "#/components/schemas/PermissionAccess"
     DocumentWithData:
       allOf:
         - $ref: "#/components/schemas/Document"
@@ -7126,18 +7160,6 @@ components:
                     type: array
                     items:
                       type: string
-    SearchB2TaskCommentsBody:
-      content:
-        application/json:
-          schema:
-            allOf:
-              - $ref: "#/components/schemas/SearchModel"
-              - type: object
-                properties:
-                  createdBy:
-                    type: array
-                    items:
-                      type: string
     ManageB2TaskWorkLogBody:
       content:
         application/json:
@@ -7155,21 +7177,45 @@ components:
               comment:
                 type: string
                 nullable: true
-    ManageB2TaskCommentBody:
+    SearchChatMessagesBody:
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SearchModel"
+              - type: object
+                properties:
+                  systemId:
+                    type: string
+                    format: uuid
+                  searchTerm:
+                    type: string
+                  artifacts:
+                    type: array
+                    items:
+                      type: string
+                  artefactTypes:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ChatArtefactType"
+                  createdBy:
+                    type: array
+                    items:
+                      type: string
+    ManageChatMessageBody:
       content:
         application/json:
           schema:
             type: object
-            required:
-              - comment
             properties:
-              comment:
+              message:
                 type: string
               attachments:
                 type: array
                 items:
                   type: string
-                nullable: true
+            required:
+              - message
     SearchDocumentsBody:
       content:
         application/json:
@@ -8278,18 +8324,6 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/B2TaskWorkLogWithData"
-    B2TaskComment:
-      description: Successful operation
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/B2TaskComment"
-    B2TasCommentWithData:
-      description: Successful operation
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/B2TaskCommentWithData"
     SearchB2TaskData:
       description: Successful operation
       content:
@@ -8322,22 +8356,40 @@ components:
                 type: array
                 items:
                   $ref: "#/components/schemas/B2TaskWorkLogWithData"
-    SearchB2TaskCommentsData:
-      description: Successful operation
+    ChatMessage:
+      description: Chat message object
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ChatMessage"
+    ChatMessageWithData:
+      description: Chat message object
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ChatMessageWithData"
+    SearchChatMessagesData:
+      description: Search chat messages response
       content:
         application/json:
           schema:
             type: object
-            required:
-              - total
-              - items
             properties:
               total:
                 type: integer
               items:
                 type: array
                 items:
-                  $ref: "#/components/schemas/B2TaskCommentWithData"
+                  $ref: "#/components/schemas/ChatMessageWithData"
+    ChatMessageNotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            errorCode: chats:404-message
+            message: Chat message not found
     DocumentNotFound:
       description: Not found
       content:
@@ -8882,10 +8934,10 @@ components:
       schema:
         type: string
         format: uuid
-    taskCommentIdParam:
+    messageIdParam:
       in: path
-      name: commentId
-      description: Task comment ID
+      name: messageId
+      description: Chat message ID
       required: true
       schema:
         type: string
