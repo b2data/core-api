@@ -3238,8 +3238,8 @@ export class B2DictionaryApi<SecurityDataType extends unknown> {
       data: {
         /** Search by ids */
         ids?: string[];
-        /** Word context, used for define the scope */
-        context?: string[];
+        /** Word context, used for define the scope. If null - return words without context */
+        context?: string[] | null;
         /** Search term */
         searchTerm?: string;
         /** Return words with unit data */

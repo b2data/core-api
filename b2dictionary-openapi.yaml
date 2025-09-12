@@ -4014,7 +4014,9 @@ components:
                 type: array
                 items:
                   type: string
-                description: Word context, used for define the scope
+                description: Word context, used for define the scope. If null - return words
+                  without context
+                nullable: true
               searchTerm:
                 type: string
                 description: Search term
