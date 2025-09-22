@@ -1525,6 +1525,8 @@ export type DocumentWithData = Document & {
   versions?: DocumentDataCommon[];
   fromPublic?: boolean;
   fromDeleted?: boolean;
+  /** @format uuid */
+  rootSystemFolderId?: string | null;
 };
 
 export interface DocumentDataCommon {

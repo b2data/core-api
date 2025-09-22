@@ -5459,6 +5459,10 @@ components:
               type: boolean
             fromDeleted:
               type: boolean
+            rootSystemFolderId:
+              type: string
+              format: uuid
+              nullable: true
     DocumentDataCommon:
       type: object
       required:
