@@ -1654,7 +1654,13 @@ export type GroupWithData = Group & {
 };
 
 export type GroupTreeItem = GroupBase & {
-  children?: any[] | null;
+  children?: GroupTreeItem[] | null;
+  hasAccess?: boolean | null;
+};
+
+export type GroupFlatItem = GroupBase & {
+  children?: string[] | null;
+  childrenCount?: number | null;
   hasAccess?: boolean | null;
 };
 
@@ -2168,6 +2174,14 @@ export interface DeleteDocumentParams {
    * @format uuid
    */
   docId: string;
+}
+
+export interface SearchGroupsFlatPayload {
+  /** @minItems 1 */
+  parentIds: (string | null)[];
+  /** @format uuid */
+  spaceId?: string | null;
+  searchTerm?: string | null;
 }
 
 export interface GetPermissionsStatisticsParams {
@@ -4369,6 +4383,32 @@ export class B2DataApi<SecurityDataType extends unknown> {
         method: "POST",
         body: data,
         secure: true,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Groups
+     * @name SearchGroupsFlat
+     * @summary Search groups flat
+     * @request POST:/groups/search/flat
+     * @secure
+     */
+    searchGroupsFlat: (data: SearchGroupsFlatPayload, params: RequestParams = {}) =>
+      this.http.request<
+        {
+          total?: number;
+          items?: GroupFlatItem[];
+        },
+        ErrorResponse
+      >({
+        path: `/groups/search/flat`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
         ...params,
       }),
 
