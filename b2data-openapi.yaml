@@ -1736,6 +1736,57 @@ paths:
           $ref: "#/components/responses/InvalidData"
         "401":
           $ref: "#/components/responses/Unauthorized"
+  /groups/search/flat:
+    post:
+      summary: Search groups flat
+      tags:
+        - Groups
+      security:
+        - BearerAuth: []
+      operationId: searchGroupsFlat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - parentIds
+              properties:
+                parentIds:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                    format: uuid
+                    nullable: true
+                spaceId:
+                  type: string
+                  format: uuid
+                  nullable: true
+                searchTerm:
+                  type: string
+                  nullable: true
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total:
+                    type: integer
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/GroupFlatItem"
+        "400":
+          $ref: "#/components/responses/InvalidData"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
   /groups/admin:
     get:
       summary: Get admin groups
@@ -5738,8 +5789,25 @@ components:
           properties:
             children:
               type: array
-              items: null
-              $ref: "#/components/schemas/GroupTreeItem"
+              items:
+                $ref: "#/components/schemas/GroupTreeItem"
+              nullable: true
+            hasAccess:
+              type: boolean
+              nullable: true
+    GroupFlatItem:
+      allOf:
+        - $ref: "#/components/schemas/GroupBase"
+        - type: object
+          properties:
+            children:
+              type: array
+              items:
+                type: string
+                format: uuid
+              nullable: true
+            childrenCount:
+              type: integer
               nullable: true
             hasAccess:
               type: boolean
